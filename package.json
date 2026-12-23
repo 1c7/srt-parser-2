@@ -1,7 +1,7 @@
 {
   "name": "srt-parser-2",
-  "description": "Parse SRT into array",
-  "version": "1.2.4",
+  "description": "SRT subtitle parser that also handles malformed timestamps.",
+  "version": "1.2.5",
   "license": "MIT",
   "type": "module",
   "scripts": {

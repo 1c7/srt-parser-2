@@ -2,6 +2,13 @@
 
 All notable changes to `srt-parser-2` are documented in this file.
 
+## 1.2.5 - 2026-12-23
+
+### Changed
+- Updated package description to match GitHub (`SRT subtitle parser that also handles malformed timestamps.`).
+- Synced rewritten `README.md` (badges, API table, clearer structure) to npm.
+- Updated dev dependencies within semver ranges.
+
 ## 1.2.4 - 2026-12-23
 
 ### Fixed
