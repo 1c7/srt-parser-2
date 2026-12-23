@@ -22,22 +22,16 @@ if (!inputFilename) {
 }
 
 try {
-  readFile(path.resolve(inputFilename)).then(function (fileContents) {
-    const result = parser.fromSrt(fileContents.toString());
-    writeFile(
-      outputFilename,
-      Buffer.from(JSON.stringify(result, null, minify ? null : 2)),
-      { flag: "w" }
-    )
-      .then(function () {
-        console.log("Successfully parsed and wrote to " + outputFilename);
-      })
-      .catch(function (err) {
-        console.error("There was a problem writing to file");
-        console.error(err);
-      });
-  });
+  const fileContents = await readFile(path.resolve(inputFilename));
+  const result = parser.fromSrt(fileContents.toString());
+  await writeFile(
+    outputFilename,
+    Buffer.from(JSON.stringify(result, null, minify ? undefined : 2)),
+    { flag: "w" }
+  );
+  console.log("Successfully parsed and wrote to " + outputFilename);
 } catch (err) {
-  console.error("Error reading from input file");
+  console.error("Failed to process subtitle file:");
   console.error(err);
+  process.exit(1);
 }

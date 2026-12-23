@@ -1,4 +1,5 @@
-// node example/1.Comma.js
+// Run: npm run build && node example/1.Comma.js
+import srtParser2 from "../dist/index.js";
 
 let srt = `
 1
@@ -6,12 +7,11 @@ let srt = `
 Hello
 `;
 
-const srtParser2 = require('srt-parser-2').default
-var parser = new srtParser2();
-var result = parser.fromSrt(srt);
+const parser = new srtParser2();
+const result = parser.fromSrt(srt);
 console.log(result);
-console.log('\n\n');
+console.log("\n\n");
 
 // turn array back to SRT string.
-var srt_string = parser.toSrt(result);
+const srt_string = parser.toSrt(result);
 console.log(srt_string);

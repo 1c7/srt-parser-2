@@ -11,9 +11,9 @@ class Parser {
   seperator = ",";
 
   timestampToSeconds(srtTimestamp: string) {
-    const [rest, millisecondsString] = srtTimestamp.split(",");
-    const milliseconds = parseInt(millisecondsString);
-    const [hours, minutes, seconds] = rest.split(":").map((x) => parseInt(x));
+    const [rest, millisecondsString] = srtTimestamp.replace(".", ",").split(",");
+    const milliseconds = parseInt(millisecondsString, 10);
+    const [hours, minutes, seconds] = rest.split(":").map((x) => parseInt(x, 10));
     const result = milliseconds * 0.001 + seconds + 60 * minutes + 3600 * hours;
 
     // fix odd JS roundings, e.g. timestamp '00:01:20,460' result is 80.46000000000001
@@ -78,10 +78,7 @@ class Parser {
     how_many_digit: number,
     str: string,
     padEnd: boolean = true
-  ) {
-    if (str.length == how_many_digit) {
-      return str;
-    }
+  ): string {
     if (str.length > how_many_digit) {
       return str.slice(0, how_many_digit);
     }
@@ -92,28 +89,40 @@ class Parser {
         return str.padStart(how_many_digit, "0");
       }
     }
+    return str;
+  }
+
+  private normalizeInput(data: string) {
+    // Strip leading UTF-8 BOM and normalize CRLF / standalone CR to LF
+    return data.replace(/^\uFEFF/, "").replace(/\r\n|\r/g, "\n");
   }
 
   private tryComma(data: string) {
-    data = data.replace(/\r/g, "");
+    data = this.normalizeInput(data);
     var regex =
-      /(\d+)\n(\d{1,2}:\d{1,2}:\d{1,2},\d{1,3}) --> (\d{1,2}:\d{1,2}:\d{1,2},\d{1,3})/g;
+      /(\d+)[ \t]*\n(\d{1,2}:\d{1,2}:\d{1,2},\d+)[ \t]*-->[ \t]*(\d{1,2}:\d{1,2}:\d{1,2},\d+)/g;
     let data_array = data.split(regex);
     data_array.shift(); // remove first '' in array
+    if (data_array.length > 0) {
+      this.seperator = ",";
+    }
     return data_array;
   }
 
   private tryDot(data: string) {
-    data = data.replace(/\r/g, "");
+    data = this.normalizeInput(data);
     var regex =
-      /(\d+)\n(\d{1,2}:\d{1,2}:\d{1,2}\.\d{1,3}) --> (\d{1,2}:\d{1,2}:\d{1,2}\.\d{1,3})/g;
+      /(\d+)[ \t]*\n(\d{1,2}:\d{1,2}:\d{1,2}\.\d+)[ \t]*-->[ \t]*(\d{1,2}:\d{1,2}:\d{1,2}\.\d+)/g;
     let data_array = data.split(regex);
     data_array.shift(); // remove first '' in array
-    this.seperator = ".";
+    if (data_array.length > 0) {
+      this.seperator = ".";
+    }
     return data_array;
   }
 
-  fromSrt(data: string) {
+  /** Parse an SRT string into an array of subtitle cues. Supports comma and dot millisecond separators, CRLF/CR/LF line endings, and leading UTF-8 BOM. */
+  fromSrt(data: string): Line[] {
     var originalData = data;
     var data_array = this.tryComma(originalData);
     if (data_array.length == 0) {
@@ -138,6 +147,7 @@ class Parser {
     return items;
   }
 
+  /** Serialize an array of subtitle cues back into an SRT string using CRLF line endings. */
   toSrt(data: Array<Line>) {
     var res = "";
 
@@ -146,7 +156,8 @@ class Parser {
       var s = data[i];
       res += s.id + end_of_line;
       res += s.startTime + " --> " + s.endTime + end_of_line;
-      res += s.text.replace("\n", end_of_line) + end_of_line + end_of_line;
+      res +=
+        s.text.replace(/\r\n|\r|\n/g, end_of_line) + end_of_line + end_of_line;
     }
 
     return res;
@@ -154,4 +165,4 @@ class Parser {
 }
 
 export default Parser
-export { Line }
+export type { Line }

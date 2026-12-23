@@ -20,7 +20,7 @@ yarn add srt-parser-2
 
 ## Example
 
-This is a srt format file:
+This is an srt format file:
 
 ```
 1
@@ -41,10 +41,10 @@ it would become:
 }]
 ```
 
-### Enviroment support
+### Environment support
 
-Since it only process text,  
-it should work in both `Browser` and `Node.js` enviroment
+Since it only processes text,  
+it works in both `Browser` and `Node.js` environments.
 
 ## Usage
 
@@ -60,12 +60,25 @@ var parser = new srtParser2();
 var srt_array = parser.fromSrt(srt);
 console.log(srt_array);
 
-// turn array back to SRT string.
+// turn array back to SRT string (always uses CRLF line endings).
 var srt_string = parser.toSrt(srt_array);
 console.log(srt_string);
 ```
 
-You can run this example using `node example/1.Comma.js`
+TypeScript:
+
+```typescript
+import Parser, { type Line } from "srt-parser-2";
+
+const parser = new Parser();
+const lines: Line[] = parser.fromSrt(srt);
+```
+
+You can run the example in this repo with:
+
+```bash
+npm run build && node example/1.Comma.js
+```
 
 ## CLI
 
@@ -87,7 +100,7 @@ MIT
 
 ## Why?
 
-Why this one special? There are plently SRT parser on npm:
+Why this one special? There are plenty of SRT parsers on npm:
 
 - [subtitles-parser](https://www.npmjs.com/package/subtitles-parser)
 - [subtitles-parser-vtt](https://www.npmjs.com/package/subtitles-parser-vtt)
@@ -111,7 +124,7 @@ Hello
 00:00:11.544
 ```
 
-This is wrong format, it use period as separator
+This is wrong format, it uses a period as separator
 
 Or this:
 
@@ -127,7 +140,7 @@ Or this:
 1:00:11,5
 ```
 
-Similiar, hour & millisecond is only 1 digit (wrong)
+Similar, hour & millisecond is only 1 digit (wrong)
 
 Or this
 
@@ -143,7 +156,7 @@ etc
 | ------------- | ------------------------------- | ---------------------- | --------------------------------- |
 | 00:00:01,544  | Yes :white_check_mark:          | Yes :white_check_mark: | 00:00:01,544                      |
 | 00:00:01.544  | :question: Yes for some of them | Yes :white_check_mark: | 00:00:01,544                      |
-| 00:00:01.54   | :question: Yes for some of them | Yes :white_check_mark: | 00:00:01,544                      |
+| 00:00:01.54   | :question: Yes for some of them | Yes :white_check_mark: | 00:00:01,540                      |
 | 00:00:00.3333 | No :x:                          | Yes :white_check_mark: | 00:00:00,333                      |
 | 00:00:00.3    | No :x:                          | Yes :white_check_mark: | 00:00:00,300                      |
 | 1:2:3.4       | No :x:                          | Yes :white_check_mark: | 01:02:03,400                      |
@@ -152,7 +165,9 @@ Basic principle:
 
 1. If hour,minute,second is shorter than 2 digit, pad start with "0", if longer than 2 digit, only save first 2 digit.
 2. Millisecond is the same, but it's 3 digit.
-3. Seperator can be `.`(periods) or `,`(comma), periods(incorrect) will be replace with comma(correct)
+3. Separator can be `.` (period) or `,` (comma); periods (incorrect) will be replaced with commas (correct).
+4. Leading UTF-8 BOM (`\uFEFF`) is stripped automatically when parsing.
+5. `toSrt()` normalizes all line endings inside cue text (`\r\n`, `\n`, `\r`) to `\r\n`.
 
 <!-- ## SRT Format Standard (kind of)
 | Format       | Is this SRT standard  |
@@ -168,4 +183,4 @@ But most tutorial/file/example/code on the internet use `00:00:01,544`    -->
 ## Conclusion
 
 1. Support more time format (even wrong format)
-2. Have extensive test
+2. Has tests covering standard and malformed formats
