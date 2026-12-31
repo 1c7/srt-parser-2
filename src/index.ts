@@ -11,8 +11,11 @@ class Parser {
   seperator = ",";
 
   timestampToSeconds(srtTimestamp: string) {
-    const [rest, millisecondsString] = srtTimestamp.replace(".", ",").split(",");
-    const milliseconds = parseInt(millisecondsString, 10);
+    const [rest, millisecondsString] = srtTimestamp.trim().replace(".", ",").split(",");
+    if (!millisecondsString) {
+      return NaN;
+    }
+    const milliseconds = parseInt(this.fixed_str_digit(3, millisecondsString), 10);
     const [hours, minutes, seconds] = rest.split(":").map((x) => parseInt(x, 10));
     const result = milliseconds * 0.001 + seconds + 60 * minutes + 3600 * hours;
 
