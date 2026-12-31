@@ -92,4 +92,11 @@ describe("Test fromSrt edge cases", function () {
   it("should accept dot separator in timestampToSeconds()", function () {
     chai.expect(p.timestampToSeconds("00:01:20.460")).to.equal(80.46);
   });
+
+  it("should normalize fractional seconds like fromSrt() in timestampToSeconds()", function () {
+    chai.expect(p.timestampToSeconds("00:00:28.9")).to.equal(28.9);
+    chai.expect(p.timestampToSeconds("1:2:3,04")).to.equal(3723.04);
+    chai.expect(p.timestampToSeconds("00:00:28.9670")).to.equal(28.967);
+    chai.expect(p.timestampToSeconds("00:00:28")).to.be.NaN;
+  });
 });
